@@ -5,7 +5,8 @@ model User {
   firstName String
   lastName  String?
   email     String   @unique
-  password  String
+  password  String?
+  googleSub String?  @unique
   image     String?
   phone     String?
 
@@ -62,6 +63,20 @@ model PasswordResetToken {
 
   @@index([userId])
   @@map("password-reset-tokens")
+}
+
+model GoogleSignInAttempt {
+  id           String   @id @default(uuid()) @db.Uuid
+  created      DateTime @default(now())
+  expiresAt    DateTime
+  stateHash    String   @unique
+  nonce        String
+  codeVerifier String
+  deviceId     String
+  redirect     String?
+
+  @@index([expiresAt])
+  @@map("google-sign-in-attempts")
 }
 
 model UserConversionRule {

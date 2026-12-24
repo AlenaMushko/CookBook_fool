@@ -239,6 +239,15 @@
   },
   "forgot_password": "Forgot password?",
   "auth": {
+    "google": {
+      "continue": "Continue with Google",
+      "or": "or",
+      "cancelled": "Google sign-in was cancelled.",
+      "failed": "Google sign-in did not finish. Try again or use your password.",
+      "emailUnverified": "Google has not confirmed this email address, so it can't be used to sign in. Confirm it at Google or use your password.",
+      "identityMismatch": "The account with this email is linked to a different Google account. Use that Google account or your password.",
+      "passwordRemoved": "You are signed in with Google. The old password was removed. You can set a new one through password recovery."
+    },
     "forgotPassword": {
       "eyebrow": "Password recovery",
       "title": "Forgot your password?",

@@ -1,47 +1,93 @@
-export type GoogleReturnCode =
-  | "success"
-  | "password_removed"
-  | "cancelled"
-  | "failed"
-  | "email_unverified"
-  | "identity_mismatch"
-  | "rate_limited";
+import { ApiRoutes } from '@api/apiRoutes'
+import { safeRedirectPath } from '@/lib/safe-redirect'
+
+const GOOGLE_RETURN_CODES = [
+  'success',
+  'password_removed',
+  'cancelled',
+  'failed',
+  'email_unverified',
+  'identity_mismatch',
+  'rate_limited',
+] as const
+
+export type GoogleReturnCode = (typeof GOOGLE_RETURN_CODES)[number]
 
 export type GoogleReturnOutcome =
-  | { kind: "none" }
-  | { kind: "enter"; to: string; noticeKey?: string }
-  | { kind: "message"; messageKey: string };
+  | { kind: 'none' }
+  | { kind: 'enter'; to: string; noticeKey?: string }
+  | { kind: 'message'; messageKey: string }
+
+const DEFAULT_DESTINATION = '/recipes'
+
+const FAILURE_MESSAGE_KEYS = {
+  cancelled: 'auth.google.cancelled',
+  failed: 'auth.google.failed',
+  email_unverified: 'auth.google.emailUnverified',
+  identity_mismatch: 'auth.google.identityMismatch',
+  rate_limited: 'error.rateLimited',
+} as const
+
+function isGoogleReturnCode(value: string): value is GoogleReturnCode {
+  return (GOOGLE_RETURN_CODES as readonly string[]).includes(value)
+}
 
 export function parseGoogleReturnCode(
-  value: unknown
+  value: unknown,
 ): GoogleReturnCode | undefined {
-  void value;
-  throw new Error("NOT_IMPLEMENTED");
+  if (typeof value !== 'string' || !value) return undefined
+
+  return isGoogleReturnCode(value) ? value : 'failed'
 }
 
-export function resolveGoogleReturn(input: {
-  code?: GoogleReturnCode;
-  redirect?: string;
-  hasSession: boolean;
-  origin?: string;
+export function resolveGoogleReturn({
+  code,
+  redirect,
+  hasSession,
+  origin,
+}: {
+  code?: GoogleReturnCode
+  redirect?: string
+  hasSession: boolean
+  origin?: string
 }): GoogleReturnOutcome {
-  void input;
-  throw new Error("NOT_IMPLEMENTED");
+  if (!code) return { kind: 'none' }
+
+  if (code !== 'success' && code !== 'password_removed') {
+    return { kind: 'message', messageKey: FAILURE_MESSAGE_KEYS[code] }
+  }
+
+  if (!hasSession) {
+    return { kind: 'message', messageKey: FAILURE_MESSAGE_KEYS.failed }
+  }
+
+  const to = safeRedirectPath(redirect, origin) ?? DEFAULT_DESTINATION
+
+  return code === 'password_removed'
+    ? { kind: 'enter', to, noticeKey: 'auth.google.passwordRemoved' }
+    : { kind: 'enter', to }
 }
 
-export function dropGoogleReturn(search: {
-  google?: GoogleReturnCode;
-  redirect?: string;
+export function dropGoogleReturn({
+  redirect,
+}: {
+  google?: GoogleReturnCode
+  redirect?: string
 }): { redirect?: string } {
-  void search;
-  throw new Error("NOT_IMPLEMENTED");
+  return redirect === undefined ? {} : { redirect }
 }
 
-export function buildGoogleStartUrl(input: {
-  apiUrl: string;
-  deviceId: string;
-  redirect?: string;
+export function buildGoogleStartUrl({
+  apiUrl,
+  deviceId,
+  redirect,
+}: {
+  apiUrl: string
+  deviceId: string
+  redirect?: string
 }): string {
-  void input;
-  throw new Error("NOT_IMPLEMENTED");
+  const query = new URLSearchParams({ deviceId })
+  if (redirect) query.set('redirect', redirect)
+
+  return `${apiUrl}${ApiRoutes.auth.googleStart}?${query}`
 }
