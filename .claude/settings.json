@@ -1,0 +1,8 @@
+{
+  "enabledPlugins": {
+    "sdd-engineering@alona-s-ai-marketplace": true,
+    "engineering-paved-path@alona-s-ai-marketplace": true,
+    "research-tools@alona-s-ai-marketplace": true,
+    "architecture-review@alona-s-ai-marketplace": true
+  }
+}
