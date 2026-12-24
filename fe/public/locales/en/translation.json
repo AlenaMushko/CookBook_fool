@@ -240,7 +240,7 @@
   "forgot_password": "Forgot password?",
   "auth": {
     "google": {
-      "continue": "Continue with Google",
+      "continue": "Log in with Google",
       "or": "or",
       "cancelled": "Google sign-in was cancelled.",
       "failed": "Google sign-in did not finish. Try again or use your password.",

@@ -243,7 +243,7 @@
   "forgot_password": "Забули пароль?",
   "auth": {
     "google": {
-      "continue": "Продовжити з Google",
+      "continue": "Увійти через Google",
       "or": "або",
       "cancelled": "Вхід через Google скасовано.",
       "failed": "Не вдалося завершити вхід через Google. Спробуйте ще раз або скористайтеся паролем.",

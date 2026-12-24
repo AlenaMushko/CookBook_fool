@@ -271,8 +271,8 @@ describe.each(["en", "uk"] as const)("%s texts", (language) => {
 
 describe("Google button texts", () => {
   it.each([
-    ["en", "Continue with Google", "or"],
-    ["uk", "Продовжити з Google", "або"],
+    ["en", "Log in with Google", "or"],
+    ["uk", "Увійти через Google", "або"],
   ] as const)(
     "AC-1 %s has the button text and the separator",
     (language, button, separator) => {

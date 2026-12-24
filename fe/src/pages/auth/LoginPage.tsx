@@ -46,11 +46,15 @@ export const LoginPage = ({ redirect, messageKey }: LoginPageProps) => {
           </Alert>
         ) : null}
 
-        <GoogleSignInButton redirect={redirect} />
-
-        <FieldSeparator>{t('auth.google.or')}</FieldSeparator>
-
-        <LoginForm redirectTo={redirect} />
+        <LoginForm
+          redirectTo={redirect}
+          alternativeSignIn={
+            <>
+              <FieldSeparator>{t('auth.google.or')}</FieldSeparator>
+              <GoogleSignInButton redirect={redirect} />
+            </>
+          }
+        />
       </div>
     </AuthSplitLayout>
   )

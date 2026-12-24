@@ -25,11 +25,14 @@ export const RegisterPage = () => {
       </p>
 
       <div className="mt-8 flex flex-col gap-6 md:mt-10">
-        <GoogleSignInButton />
-
-        <FieldSeparator>{t('auth.google.or')}</FieldSeparator>
-
-        <RegisterForm />
+        <RegisterForm
+          alternativeSignIn={
+            <>
+              <FieldSeparator>{t('auth.google.or')}</FieldSeparator>
+              <GoogleSignInButton />
+            </>
+          }
+        />
       </div>
     </AuthSplitLayout>
   )

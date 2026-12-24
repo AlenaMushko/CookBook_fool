@@ -400,7 +400,7 @@ What the tests must contain beyond the text of the criteria:
 
      | Key | en | uk |
      |---|---|---|
-     | `continue` | Continue with Google | Продовжити з Google |
+     | `continue` | Log in with Google | Увійти через Google |
      | `or` | or | або |
      | `cancelled` | Google sign-in was cancelled. | Вхід через Google скасовано. |
      | `failed` | Google sign-in did not finish. Try again or use your password. | Не вдалося завершити вхід через Google. Спробуйте ще раз або скористайтеся паролем. |
@@ -423,9 +423,9 @@ What the tests must contain beyond the text of the criteria:
 - **Steps:**
   1. `GoogleSignInButton({ redirect })`: the existing `Button` with `type="button"`, `variant="secondary"`, `size="lg"`, full width and `md:min-h-11`, because `lg` has no minimum height on desktop. A click calls `window.location.assign` with `buildGoogleStartUrl`, `CONFIG.API_URL` and `getDeviceId()`.
      No loading or disabled state (AC-13).
-  2. Show it above the form on both pages, with `FieldSeparator` and the text `auth.google.or` between them. Only the login page passes `redirect`.
+  2. Show it on both pages below the form's submit button and above the link to the other auth page, with `FieldSeparator` and the text `auth.google.or` above it. Only the login page passes `redirect`.
   3. `login.tsx`: `validateSearch` also reads `google` with `parseGoogleReturnCode`. Keep the first outcome in state with a lazy initial value, so that it stays after the address changes.
-  4. `message`: replace the address with `dropGoogleReturn`, keep `redirect`, and show the text above the button in `Alert` (`error`; `info` for a cancellation). Move the focus to it (`tabIndex={-1}`), so that a screen reader reads it also when the page has just loaded.
+  4. `message`: replace the address with `dropGoogleReturn`, keep `redirect`, and show the text above the form in `Alert` (`error`; `info` for a cancellation). Move the focus to it (`tabIndex={-1}`), so that a screen reader reads it also when the page has just loaded.
   5. `enter`: render no form; show `noticeKey` as an `info` toast for 10 seconds, because the default of 2 seconds is too short to read; go to the page with `router.history.replace`, so that the toast stays and Back does not return to the code. Run this once, also in `StrictMode` (`fe/src/main.tsx:35`).
 - **Skills:** `engineering-paved-path:frontend-architecture`, `engineering-paved-path:react-best-practices`
 - **Risk:** normal

@@ -55,7 +55,7 @@ Non-goals:
 ## Acceptance criteria
 
 - **AC-1** (US-1, US-2) The login page and the registration page shall each show one button with the text
-  "Continue with Google" in English and "Продовжити з Google" in Ukrainian.
+  "Log in with Google" in English and "Увійти через Google" in Ukrainian.
 - **AC-2** (US-1) WHEN Google returns a confirmed email that no account uses and an identity that is not linked, the auth module shall
   create one account with that email, without a password and linked to that identity.
 - **AC-3** (US-2) WHEN Google returns a confirmed email that belongs to an existing account without a linked Google identity, the auth
