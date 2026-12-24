@@ -5,6 +5,12 @@ import { Request, Response } from 'express';
 import { AppConfig, Config, JWTConfig } from '../../../config/config.type';
 import { AUTH_COOKIE_NAMES } from '../constants/constants';
 import { TokenResponseDto } from '../dto/response/token.response.dto';
+import { hashToken } from '../utils/token-hash.util';
+import { GOOGLE_ATTEMPT_TTL_MS } from './google-sign-in.service';
+
+// One cookie per attempt, so that a second tab does not break the first.
+const googleAttemptCookieName = (state: string): string =>
+  `googleAttempt_${hashToken(state).slice(0, 16)}`;
 
 @Injectable()
 export class AuthCookieService {
@@ -71,6 +77,37 @@ export class AuthCookieService {
     res.clearCookie(AUTH_COOKIE_NAMES.ACCESS_TOKEN, options);
     res.clearCookie(AUTH_COOKIE_NAMES.REFRESH_TOKEN, options);
     res.clearCookie(AUTH_COOKIE_NAMES.SESSION, options);
+  }
+
+  public setGoogleAttemptCookie(res: Response, state: string): void {
+    res.cookie(googleAttemptCookieName(state), state, {
+      ...this.googleAttemptCookieOptions(),
+      maxAge: GOOGLE_ATTEMPT_TTL_MS,
+    });
+  }
+
+  public clearGoogleAttemptCookie(res: Response, state: string): void {
+    res.clearCookie(
+      googleAttemptCookieName(state),
+      this.googleAttemptCookieOptions(),
+    );
+  }
+
+  public getGoogleAttemptFromRequest(
+    req: Request,
+    state: string,
+  ): string | undefined {
+    return req.cookies?.[googleAttemptCookieName(state)] as string | undefined;
+  }
+
+  /** `lax`, so that the cookie comes back with the navigation from Google. */
+  private googleAttemptCookieOptions() {
+    return {
+      httpOnly: true,
+      secure: this.secureCookies,
+      sameSite: 'lax' as const,
+      path: '/',
+    };
   }
 
   public getAccessTokenFromRequest(req: Request): string | undefined {

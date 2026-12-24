@@ -4,6 +4,7 @@ export type Config = {
   jwt: JWTConfig;
   aws: AWSConfig;
   ses: SesConfig;
+  google: GoogleConfig;
 };
 
 export type AppConfig = {
@@ -41,4 +42,10 @@ export type AWSConfig = {
 export type SesConfig = {
   fromEmail: string;
   fromName: string;
+};
+
+export type GoogleConfig = {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
 };

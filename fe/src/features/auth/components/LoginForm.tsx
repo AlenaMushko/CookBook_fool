@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Eye, EyeOff } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -25,9 +25,13 @@ import {
 
 type LoginFormProps = {
   redirectTo?: string
+  alternativeSignIn?: ReactNode
 }
 
-export const LoginForm = ({ redirectTo }: LoginFormProps) => {
+export const LoginForm = ({
+  redirectTo,
+  alternativeSignIn,
+}: LoginFormProps) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
@@ -135,6 +139,8 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
       >
         {t('login')}
       </Button>
+
+      {alternativeSignIn}
 
       <p className="text-center text-body text-muted-foreground">
         {t('auth.login.noAccount')}{' '}

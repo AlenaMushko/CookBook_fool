@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Eye, EyeOff } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -22,7 +22,11 @@ import {
   type RegisterFormValues,
 } from '../schemas/register.schema'
 
-export const RegisterForm = () => {
+type RegisterFormProps = {
+  alternativeSignIn?: ReactNode
+}
+
+export const RegisterForm = ({ alternativeSignIn }: RegisterFormProps) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
@@ -178,6 +182,8 @@ export const RegisterForm = () => {
       >
         {t('auth.register.submit')}
       </Button>
+
+      {alternativeSignIn}
 
       <p className="text-center text-body text-muted-foreground">
         {t('auth.register.hasAccount')}{' '}

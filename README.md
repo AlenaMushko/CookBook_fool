@@ -123,6 +123,22 @@ npm run dev
 
 ---
 
+## Google sign-in
+
+Create an OAuth 2.0 client (type "Web application") in Google Cloud Console, register the return address and set these variables in `.env`:
+
+| Variable | Value |
+|---|---|
+| `GOOGLE_CLIENT_ID` | Client ID of the OAuth client |
+| `GOOGLE_CLIENT_SECRET` | Client secret. Never commit it or give it a `VITE_` prefix |
+| `GOOGLE_REDIRECT_URI` | Local development: `http://localhost:3000/v1/auth/google/callback`. Docker: `http://localhost/api/v1/auth/google/callback` (add `:WEB_PORT` if it is not 80) |
+
+In local development the variables are optional: the backend starts without them, and the Google button leads to a failure message.
+
+The Docker Compose setup runs the backend in production mode, so it does not start unless all three variables are set.
+
+---
+
 ## Amazon SES (sandbox)
 
 SES **sandbox** is not a cheaper price plan — it only limits delivery. In sandbox, AWS accepts mail only when **both** the sender (`SES_FROM_EMAIL`) and the **recipient** are verified identities in `AWS_REGION`.

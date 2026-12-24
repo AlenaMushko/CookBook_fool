@@ -120,8 +120,50 @@ If a migration fails halfway, restore that Neon branch from its history. Do not 
 
 SES sandbox mode still delivers only to verified recipient addresses. That behavior is unchanged.
 
+## Google sign-in
+
+Google sign-in ships as two separate merges to `main`. Each merge deploys Pages and Render automatically, so finish the steps before a merge first.
+
+### Release 1: accounts without a password
+
+Users see no change.
+
+1. Apply the migration `20261224120000_google_sign_in` to Neon by hand, before the merge. Check out the release 1 branch and use the direct URL as described under [Neon](#neon). Only `npm run prisma:migrate:deploy` is needed, not the catalog seed. Without the migration, sign-in, refresh and every authorised request fail after the merge.
+2. Merge release 1.
+3. On the Pages URL, sign in with an existing password, reload the page, and register a new account.
+
+### Release 2: Google sign-in
+
+Start only when release 1 is live and checked.
+
+1. In a Google Cloud project, create OAuth credentials for production and for local development, and register a return address for each:
+
+   | Where | Return address |
+   |---|---|
+   | Production | `<Pages origin>/api/v1/auth/google/callback` |
+   | Local development | `http://localhost:3000/v1/auth/google/callback` |
+   | Docker Compose | `http://localhost:<WEB_PORT>/api/v1/auth/google/callback` |
+
+   The production address must be on the Pages host under `/api`, not on the Render host. The auth cookies are `SameSite=Strict` and belong to the host that set them, so cookies set on the Render host are not available to the app on Pages.
+
+2. Set these variables in Render before the merge. They are required from release 2: the production backend does not start without them. Docker Compose runs the backend in production mode, so a local Docker setup needs them too. Keep the values out of the repository.
+
+   | Name | Value |
+   |---|---|
+   | `GOOGLE_CLIENT_ID` | client ID of the production credentials |
+   | `GOOGLE_CLIENT_SECRET` | client secret of the production credentials |
+   | `GOOGLE_REDIRECT_URI` | the production return address, exactly as registered at Google |
+
+3. Check the consent screen. In testing mode only listed test users can sign in. Google may ask for a public privacy policy, and the app has no such page yet. Check the current Google rules before the merge.
+4. Check SES. In sandbox mode, password recovery emails reach only verified addresses. This affects everyone who has to set a password by email, including people whose account has no password.
+5. Merge release 2. For a few minutes one application can be newer than the other, and the Google button can lead to a 404.
+6. On the Pages URL, with a real Google account, check registration, linking to an existing account, cancelling at Google, page reload (refresh) and logout.
+7. Check the request limits. One Google sign-in uses two requests of the per-address limit. If visitors behind Pages and Render are counted as one address, they all share that limit.
+
 ## Rollback
 
 - Render: roll back to the previous successful deploy in the dashboard. With one instance, the next request uses that image.
 - Cloudflare Pages: roll back to the previous deployment in the dashboard. Roll back Pages and Render to the same commit.
 - Database: restore the Neon branch from the point before a bad migration. Application rollback does not undo schema changes.
+- Google sign-in: to undo it, roll back Pages and Render together to release 1, which also hides the button. Do not restore the database for this, and keep the migration.
+- Once an account without a password exists, never roll back further than release 1. The older version expects every account to have a password, so sign-in and token refresh fail for such an account. The password column cannot become mandatory again. These people can set a password through password recovery.
