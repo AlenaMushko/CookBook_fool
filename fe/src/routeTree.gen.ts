@@ -17,6 +17,7 @@ import { Route as publicErrorRouteImport } from './routes/(public)/error'
 import { Route as publicFeedbackRouteImport } from './routes/(public)/feedback'
 import { Route as publicForgotPasswordRouteImport } from './routes/(public)/forgot-password'
 import { Route as publicNotFoundRouteImport } from './routes/(public)/not-found'
+import { Route as publicPrivacyRouteImport } from './routes/(public)/privacy'
 import { Route as publicResetPasswordRouteImport } from './routes/(public)/reset-password'
 import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -67,6 +68,11 @@ const publicForgotPasswordRoute = publicForgotPasswordRouteImport.update({
 const publicNotFoundRoute = publicNotFoundRouteImport.update({
   id: '/(public)/not-found',
   path: '/not-found',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const publicPrivacyRoute = publicPrivacyRouteImport.update({
+  id: '/(public)/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const publicResetPasswordRoute = publicResetPasswordRouteImport.update({
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/feedback': typeof publicFeedbackRoute
   '/forgot-password': typeof publicForgotPasswordRoute
   '/not-found': typeof publicNotFoundRoute
+  '/privacy': typeof publicPrivacyRoute
   '/reset-password': typeof publicResetPasswordRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/feedback': typeof publicFeedbackRoute
   '/forgot-password': typeof publicForgotPasswordRoute
   '/not-found': typeof publicNotFoundRoute
+  '/privacy': typeof publicPrivacyRoute
   '/reset-password': typeof publicResetPasswordRoute
   '/change-password': typeof AuthenticatedChangePasswordRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/(public)/feedback': typeof publicFeedbackRoute
   '/(public)/forgot-password': typeof publicForgotPasswordRoute
   '/(public)/not-found': typeof publicNotFoundRoute
+  '/(public)/privacy': typeof publicPrivacyRoute
   '/(public)/reset-password': typeof publicResetPasswordRoute
   '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/forgot-password'
     | '/not-found'
+    | '/privacy'
     | '/reset-password'
     | '/change-password'
     | '/profile'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/forgot-password'
     | '/not-found'
+    | '/privacy'
     | '/reset-password'
     | '/change-password'
     | '/profile'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/(public)/feedback'
     | '/(public)/forgot-password'
     | '/(public)/not-found'
+    | '/(public)/privacy'
     | '/(public)/reset-password'
     | '/_authenticated/change-password'
     | '/_authenticated/profile'
@@ -275,6 +287,7 @@ export interface RootRouteChildren {
   publicFeedbackRoute: typeof publicFeedbackRoute
   publicForgotPasswordRoute: typeof publicForgotPasswordRoute
   publicNotFoundRoute: typeof publicNotFoundRoute
+  publicPrivacyRoute: typeof publicPrivacyRoute
   publicResetPasswordRoute: typeof publicResetPasswordRoute
   publicIndexRoute: typeof publicIndexRoute
   publicRecipesRecipeIdRoute: typeof publicRecipesRecipeIdRoute
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       path: '/not-found'
       fullPath: '/not-found'
       preLoaderRoute: typeof publicNotFoundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(public)/privacy': {
+      id: '/(public)/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof publicPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(public)/reset-password': {
@@ -461,6 +481,7 @@ const rootRouteChildren: RootRouteChildren = {
   publicFeedbackRoute: publicFeedbackRoute,
   publicForgotPasswordRoute: publicForgotPasswordRoute,
   publicNotFoundRoute: publicNotFoundRoute,
+  publicPrivacyRoute: publicPrivacyRoute,
   publicResetPasswordRoute: publicResetPasswordRoute,
   publicIndexRoute: publicIndexRoute,
   publicRecipesRecipeIdRoute: publicRecipesRecipeIdRoute,
