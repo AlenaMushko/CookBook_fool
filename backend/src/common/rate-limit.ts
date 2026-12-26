@@ -1,7 +1,9 @@
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import rateLimit, { type Options } from 'express-rate-limit';
 
+import configs from '../config/configs';
 import { ErrorCode } from './constants/error-codes';
+import { buildGoogleReturnUrl } from './helpers/google-return-url.helper';
 
 const RATE_LIMIT_BODY = {
   statusCode: 429,
@@ -9,7 +11,16 @@ const RATE_LIMIT_BODY = {
   message: 'Too many requests',
 };
 
+/** The browser navigates to these, so they get a redirect instead of JSON. */
+const GOOGLE_PATHS = new Set([
+  '/v1/auth/google/start',
+  '/v1/auth/google/callback',
+]);
+
+const MAX_REDIRECT_LENGTH = 2048;
+
 const AUTH_PATHS = new Set([
+  ...GOOGLE_PATHS,
   '/v1/auth/sign-in',
   '/v1/auth/sign-up',
   '/v1/auth/forgot-password',
@@ -36,6 +47,24 @@ function isExpensive(req: Request): boolean {
   return req.path.endsWith('/shopping-list/pdf');
 }
 
+function handleLimit(req: Request, res: Response): void {
+  if (!GOOGLE_PATHS.has(req.path)) {
+    res.status(429).send(RATE_LIMIT_BODY);
+    return;
+  }
+
+  const { redirect } = req.query;
+  const target =
+    typeof redirect === 'string' && redirect.length <= MAX_REDIRECT_LENGTH
+      ? redirect
+      : undefined;
+
+  res.redirect(
+    302,
+    buildGoogleReturnUrl(configs().app.frontendUrl, 'rate_limited', target),
+  );
+}
+
 function limiter(
   name: string,
   windowMs: number,
@@ -47,8 +76,7 @@ function limiter(
     limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    statusCode: 429,
-    message: RATE_LIMIT_BODY,
+    handler: handleLimit,
     requestPropertyName: name,
     identifier: name,
     skip: (req) => isUnmetered(req) || !applies(req),
