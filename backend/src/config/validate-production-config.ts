@@ -19,6 +19,9 @@ const REQUIRED_PRODUCTION_ENV = [
   'SES_FROM_EMAIL',
   'SWAGGER_USER',
   'SWAGGER_PASSWORD',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
+  'GOOGLE_REDIRECT_URI',
 ] as const;
 
 export function assertProductionConfig(): void {
