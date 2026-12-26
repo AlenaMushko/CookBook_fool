@@ -1,4 +1,7 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+
+import { Routes } from '@constants/routes'
 
 import { AuthSplitLayout } from '@pages/auth/AuthSplitLayout'
 import { GoogleSignInButton } from '@features/auth/components/GoogleSignInButton'
@@ -33,6 +36,12 @@ export const RegisterPage = () => {
             </>
           }
         />
+      </div>
+
+      <div className="mt-4 text-center text-[14px]">
+        <Link to={Routes.PRIVACY} className="text-muted-foreground underline">
+          {t('footer.privacy')}
+        </Link>
       </div>
     </AuthSplitLayout>
   )
