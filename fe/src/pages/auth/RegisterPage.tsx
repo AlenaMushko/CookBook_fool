@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Routes } from '@constants/routes'
 
 import { AuthSplitLayout } from '@pages/auth/AuthSplitLayout'
+import { GoogleSignInButton } from '@features/auth/components/GoogleSignInButton'
 import { RegisterForm } from '@features/auth/components/RegisterForm'
+import { FieldSeparator } from '@components/ui/field'
 
 import registerIllustration from '@/assets/images/register-illustration.webp'
 
@@ -25,8 +27,15 @@ export const RegisterPage = () => {
         {t('auth.register.description')}
       </p>
 
-      <div className="mt-8 md:mt-10">
-        <RegisterForm />
+      <div className="mt-8 flex flex-col gap-6 md:mt-10">
+        <RegisterForm
+          alternativeSignIn={
+            <>
+              <FieldSeparator>{t('auth.google.or')}</FieldSeparator>
+              <GoogleSignInButton />
+            </>
+          }
+        />
       </div>
 
       <div className="mt-4 text-center text-[14px]">
