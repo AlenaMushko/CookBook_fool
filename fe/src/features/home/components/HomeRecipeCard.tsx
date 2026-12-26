@@ -9,6 +9,7 @@ import { Routes } from '@constants/routes'
 import { useAuthSession } from '@/hooks/useAuthSession'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { recipesApi } from '@/features/recipes/api/recipes.api'
+import { CountryMark } from '@/features/recipes/components/CountryMark'
 import { RecipeImage } from '@/features/recipes/components/RecipeImage'
 import { syncDishSaved } from '@/features/recipes/lib/sync-dish-saved'
 import { recipeCardInteractiveClass } from '@/features/recipes/lib/recipe-card'
@@ -55,7 +56,7 @@ export const HomeRecipeCard = ({ dish }: { dish: DishListCard }) => {
   return (
     <article
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_3px_rgba(43,38,32,0.06)]',
+        '@container relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_3px_rgba(43,38,32,0.06)]',
         recipeCardInteractiveClass,
       )}
     >
@@ -66,6 +67,13 @@ export const HomeRecipeCard = ({ dish }: { dish: DishListCard }) => {
       >
         <div className="relative h-40 bg-background">
           <RecipeImage src={cover?.url} className="size-full object-cover" />
+          {dish.area ? (
+            <CountryMark
+              area={dish.area}
+              language={i18n.language}
+              variant="badge"
+            />
+          ) : null}
         </div>
         <div className="flex flex-1 flex-col px-3.5 pt-3 pb-3.5">
           {categoryLine ? (
@@ -93,11 +101,14 @@ export const HomeRecipeCard = ({ dish }: { dish: DishListCard }) => {
           </div>
         </div>
       </Link>
-      <div className="mt-auto flex items-center justify-between gap-3 px-3.5 pb-3.5">
+      <div className="mt-auto flex min-w-0 items-center justify-between gap-2 px-3.5 pb-3.5 @max-[280px]:flex-col @max-[280px]:items-stretch">
         <p className="text-[12px] leading-4 text-muted-foreground">
           {t('homePage.saves', { count: dish.likesCount ?? 0 })}
         </p>
-        <AddToMenuButton dishId={dish.id} appearance="label" />
+        <AddToMenuButton
+          dishId={dish.id}
+          className="@max-[280px]:w-full"
+        />
       </div>
       {mine ? null : (
         <button

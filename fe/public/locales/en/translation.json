@@ -131,6 +131,9 @@
       "hoursMinutes": "{{hours}} hr {{minutes}} min",
       "category": "Category",
       "categoryPlaceholder": "Choose a category",
+      "country": "Country",
+      "countryPlaceholder": "Choose a country",
+      "countryEmpty": "No country starts with that",
       "difficulty": "Difficulty",
       "easy": "Easy",
       "medium": "Medium",
@@ -236,6 +239,21 @@
   },
   "forgot_password": "Forgot password?",
   "auth": {
+    "google": {
+      "confirmLink": {
+        "title": "Continue with Google?",
+        "body": "An account with this email already has a password. If you continue with Google, the password will be removed and you will be signed out on all devices. You can set a new password later through password recovery. Choose No to sign in with your password.",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "continue": "Log in with Google",
+      "or": "or",
+      "cancelled": "Google sign-in was cancelled.",
+      "failed": "Google sign-in did not finish. Try again or use your password.",
+      "emailUnverified": "Google has not confirmed this email address, so it can't be used to sign in. Confirm it at Google or use your password.",
+      "identityMismatch": "The account with this email is linked to a different Google account. Use that Google account or your password.",
+      "passwordRemoved": "You are signed in with Google. The old password was removed. You can set a new one through password recovery."
+    },
     "forgotPassword": {
       "eyebrow": "Password recovery",
       "title": "Forgot your password?",
@@ -367,6 +385,7 @@
     "minLength": "Search starts from 3 characters"
   },
   "footer": {
+    "privacy": "Privacy Policy",
     "rights": "All rights reserved."
   },
   "logo": {
@@ -603,5 +622,75 @@
     "previous": "Go to previous page",
     "next": "Go to next page",
     "more": "More pages"
+  },
+  "privacy": {
+    "back": "Back",
+    "title": "Privacy Policy",
+    "updated": "Last updated: 26 December 2026",
+    "intro": "Cookbook (mycookbook.dev) is an app for saving recipes and planning menus. This page explains what data we collect, why, and what you can do about it.",
+    "sections": {
+      "collect": {
+        "title": "What we collect",
+        "items": [
+          "Account details: first name, last name, email address and password. The password is stored only as a secure hash.",
+          "Optional profile details: phone number and profile photo.",
+          "Content you create: recipes, photos, menus, likes and unit conversion settings.",
+          "Messages you send through the feedback form.",
+          "Technical data: session tokens, a device identifier and your IP address, which may appear in server logs."
+        ]
+      },
+      "use": {
+        "title": "How we use it",
+        "items": [
+          "To create your account and keep you signed in.",
+          "To show and save your recipes and menus.",
+          "To send service emails, such as password recovery.",
+          "To protect the service from abuse and to fix errors.",
+          "To improve the app using your feedback."
+        ]
+      },
+      "google": {
+        "title": "Signing in with Google",
+        "items": [
+          "If you sign in with Google, we receive your name, email address, whether the email is confirmed, and your Google account identifier.",
+          "We use this data only to create your account, link it to an existing one and sign you in.",
+          "We never receive your Google password and have no access to your Gmail, contacts or files."
+        ]
+      },
+      "storage": {
+        "title": "Cookies and browser storage",
+        "items": [
+          "Cookies keep you signed in and remember interface settings.",
+          "Your browser's local storage keeps the language, a device identifier, unfinished drafts and shopping list checks.",
+          "We do not use advertising or analytics cookies."
+        ]
+      },
+      "sharing": {
+        "title": "Who can see your data",
+        "items": [
+          "We do not sell your data or share it for advertising.",
+          "Service providers process data for us: Cloudflare (website), Render (server), Neon (database), Amazon Web Services (files and email) and Google (sign-in).",
+          "These providers may process data outside your country.",
+          "Recipes you make public can be seen by other people, together with your name."
+        ]
+      },
+      "retention": {
+        "title": "How long we keep it",
+        "items": [
+          "We keep your data while your account exists.",
+          "When you ask us to delete your account, we delete it with its related data, unless the law requires us to keep some of it."
+        ]
+      },
+      "rights": {
+        "title": "Your rights",
+        "items": [
+          "You can view and change your profile in the app.",
+          "You can ask for a copy of your data, its correction or deletion, or object to its processing.",
+          "If you are in the European Economic Area, you can also complain to your local data protection authority."
+        ]
+      }
+    },
+    "contactTitle": "Contact",
+    "contact": "For any question about your data, or to delete your account, write to"
   }
 }

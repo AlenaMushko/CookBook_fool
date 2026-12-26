@@ -5,5 +5,5 @@
     "incremental": false
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/scripts", "**/*.spec.ts"]
+  "exclude": ["node_modules", "dist", "src/scripts", "**/*.spec.ts", "**/*.spec-support.ts"]
 }
