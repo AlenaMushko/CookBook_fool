@@ -16,6 +16,9 @@ const ENV_KEYS = [
   'SES_FROM_EMAIL',
   'SWAGGER_USER',
   'SWAGGER_PASSWORD',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
+  'GOOGLE_REDIRECT_URI',
 ] as const;
 
 describe('assertProductionConfig', { concurrency: false }, () => {
@@ -48,6 +51,10 @@ describe('assertProductionConfig', { concurrency: false }, () => {
     process.env.SES_FROM_EMAIL = 'cook@example.com';
     process.env.SWAGGER_USER = 'reviewer';
     process.env.SWAGGER_PASSWORD = 'long-password-1';
+    process.env.GOOGLE_CLIENT_ID = 'client-id.apps.googleusercontent.com';
+    process.env.GOOGLE_CLIENT_SECRET = 'client-secret';
+    process.env.GOOGLE_REDIRECT_URI =
+      'https://cookbook.example/api/v1/auth/google/callback';
   }
 
   it('skips checks outside production', () => {
@@ -95,4 +102,28 @@ describe('assertProductionConfig', { concurrency: false }, () => {
     fillProductionEnv();
     assert.doesNotThrow(() => assertProductionConfig());
   });
+
+  for (const name of [
+    'GOOGLE_CLIENT_ID',
+    'GOOGLE_CLIENT_SECRET',
+    'GOOGLE_REDIRECT_URI',
+  ]) {
+    it(`AC-21 rejects production without ${name}`, () => {
+      remember();
+      fillProductionEnv();
+      delete process.env[name];
+
+      // production does not start, and the message names the variable
+      assert.throws(() => assertProductionConfig(), new RegExp(name));
+    });
+
+    it(`AC-21 rejects production with a blank ${name}`, () => {
+      remember();
+      fillProductionEnv();
+      process.env[name] = '   ';
+
+      // a blank value counts as missing
+      assert.throws(() => assertProductionConfig(), new RegExp(name));
+    });
+  }
 });
