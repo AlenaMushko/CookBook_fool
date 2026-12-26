@@ -5,6 +5,7 @@ export type GoogleReturnCode =
   | 'failed'
   | 'email_unverified'
   | 'identity_mismatch'
+  | 'confirm_link'
   | 'rate_limited';
 
 /** The login page of the app, with the result of a Google sign-in. */

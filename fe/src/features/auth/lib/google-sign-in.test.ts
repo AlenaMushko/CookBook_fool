@@ -73,6 +73,12 @@ describe("parseGoogleReturnCode", () => {
 });
 
 describe("resolveGoogleReturn", () => {
+  it("asks for agreement before linking, without entering the app", () => {
+    expect(
+      resolveGoogleReturn({ code: "confirm_link", hasSession: false, origin })
+    ).toEqual({ kind: "confirm_link" });
+  });
+
   it("AC-7 does nothing without a return code", () => {
     expect(
       resolveGoogleReturn({ redirect: "/menus", hasSession: false, origin })
@@ -231,6 +237,16 @@ describe("dropGoogleReturn", () => {
 });
 
 describe("buildGoogleStartUrl", () => {
+  it("marks the start address after the person agreed to link", () => {
+    expect(
+      buildGoogleStartUrl({
+        apiUrl: "/api",
+        deviceId: "device-1",
+        linkConfirmed: true,
+      })
+    ).toBe("/api/v1/auth/google/start?deviceId=device-1&linkConfirmed=1");
+  });
+
   it("AC-7 sends the device and the redirect to the start address", () => {
     const url = new URL(
       buildGoogleStartUrl({

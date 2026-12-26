@@ -228,6 +228,7 @@ describe('GoogleAccountService', () => {
       const result = await service.signIn(
         identity({ email: ' COOK@example.com ' }),
         'device-1',
+        true,
       );
 
       // no second account, and the link is on the existing one
@@ -341,8 +342,8 @@ describe('GoogleAccountService', () => {
       await passwordAccount();
 
       const results = await Promise.allSettled([
-        service.signIn(identity({ sub: 'sub-a' }), 'device-1'),
-        service.signIn(identity({ sub: 'sub-b' }), 'device-2'),
+        service.signIn(identity({ sub: 'sub-a' }), 'device-1', true),
+        service.signIn(identity({ sub: 'sub-b' }), 'device-2', true),
       ]);
 
       const rejected = results.filter((r) => r.status === 'rejected');
@@ -358,6 +359,18 @@ describe('GoogleAccountService', () => {
   });
 
   describe('linking to an account with a password', () => {
+    it('asks before linking and changes nothing without agreement', async () => {
+      await accountInUse();
+      const before = snapshot();
+
+      await assert.rejects(
+        service.signIn(identity(), 'device-new'),
+        refusal('confirm_link'),
+      );
+
+      assert.deepEqual(snapshot(), before);
+    });
+
     it('AC-15 AC-16 EC-2 removes the password, the sessions and the reset links', async () => {
       const account = await accountInUse();
       const other = await passwordAccount('other@example.com');
@@ -367,7 +380,7 @@ describe('GoogleAccountService', () => {
         deviceId: 'tablet',
       });
 
-      const result = await service.signIn(identity(), 'device-new');
+      const result = await service.signIn(identity(), 'device-new', true);
 
       // the password is gone
       assert.equal(users()[0].password, null);
@@ -393,8 +406,8 @@ describe('GoogleAccountService', () => {
     it('AC-16 reports no removed password for an account that had none, or later', async () => {
       context.prisma.insert('user', { firstName: 'Ivan', email: EMAIL });
 
-      const linked = await service.signIn(identity(), 'device-1');
-      const again = await service.signIn(identity(), 'device-1b');
+      const linked = await service.signIn(identity(), 'device-1', true);
+      const again = await service.signIn(identity(), 'device-1b', true);
 
       // there was nothing to remove
       assert.equal(linked.passwordRemoved, false);
@@ -405,8 +418,8 @@ describe('GoogleAccountService', () => {
       await accountInUse();
 
       const results = await Promise.all([
-        service.signIn(identity(), 'device-1'),
-        service.signIn(identity(), 'device-2'),
+        service.signIn(identity(), 'device-1', true),
+        service.signIn(identity(), 'device-2', true),
       ]);
 
       // one account and one link, without a password
@@ -430,14 +443,14 @@ describe('GoogleAccountService', () => {
         context.prisma.failNext(model, operation, { inTransaction: true });
 
         await assert.rejects(
-          service.signIn(identity(), 'device-new'),
+          service.signIn(identity(), 'device-new', true),
           /injected failure/,
         );
 
         // password, sessions of both devices, reset link and empty link remain
         assert.deepEqual(snapshot(), before);
 
-        const retry = await service.signIn(identity(), 'device-new');
+        const retry = await service.signIn(identity(), 'device-new', true);
 
         // the next attempt links
         assert.equal(users()[0].googleSub, 'google-sub-1');

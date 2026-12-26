@@ -59,7 +59,11 @@ export class GoogleAuthController {
         req.query.deviceId,
         redirect,
       );
-      this.authCookieService.setGoogleAttemptCookie(res, state);
+      this.authCookieService.setGoogleAttemptCookie(
+        res,
+        state,
+        req.query.linkConfirmed === '1',
+      );
       res.redirect(302, authorizationUrl);
     } catch (error) {
       this.returnFailure(res, error, redirect);
@@ -87,7 +91,7 @@ export class GoogleAuthController {
         state,
       );
       this.authCookieService.clearGoogleAttemptCookie(res, state);
-      if (cookie !== state) {
+      if (!cookie.matches) {
         throw new GoogleSignInError('failed');
       }
 
@@ -95,7 +99,11 @@ export class GoogleAuthController {
       redirect = attempt.redirect ?? undefined;
 
       const { session, passwordRemoved } =
-        await this.googleSignInService.complete(attempt, { code, error });
+        await this.googleSignInService.complete(
+          attempt,
+          { code, error },
+          cookie.linkConfirmed,
+        );
       await this.authService.assertActiveRefreshToken(
         session.tokens.refreshToken,
       );

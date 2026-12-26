@@ -60,6 +60,9 @@ Non-goals:
   create one account with that email, without a password and linked to that identity.
 - **AC-3** (US-2) WHEN Google returns a confirmed email that belongs to an existing account without a linked Google identity, the auth
   module shall link the identity to that account without creating another one.
+- **AC-23** (US-2) IF the account with the returned email has a password and no linked Google identity, THEN the auth module shall change
+  nothing and start no session until the person agrees, and the app shall ask for that agreement and say that the password will be removed.
+  AC-3, AC-15 and AC-16 apply to such an account after the person agrees.
 - **AC-4** (US-2) WHEN Google returns an identity that is already linked, the auth module shall sign the person in to the linked
   account, even if the email at Google has changed.
 - **AC-5** (US-2) IF Google returns an email that it has not confirmed and an identity that is not linked, THEN the auth module shall

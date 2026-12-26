@@ -76,6 +76,7 @@ export class GoogleSignInService {
   public async complete(
     attempt: GoogleSignInAttempt,
     response: { code: unknown; error: unknown },
+    linkConfirmed: boolean,
   ): Promise<{ session: AuthSessionWithTokens; passwordRemoved: boolean }> {
     if (response.error !== undefined) {
       throw new GoogleSignInError(
@@ -92,6 +93,10 @@ export class GoogleSignInService {
       nonce: attempt.nonce,
     });
 
-    return await this.googleAccountService.signIn(identity, attempt.deviceId);
+    return await this.googleAccountService.signIn(
+      identity,
+      attempt.deviceId,
+      linkConfirmed,
+    );
   }
 }
