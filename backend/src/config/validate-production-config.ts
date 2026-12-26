@@ -1,3 +1,5 @@
+import { assertProductionDatabaseUrl } from './database-url';
+
 const WEAK_JWT_SECRETS = new Set([
   'access secret',
   'refresh secret',
@@ -17,6 +19,9 @@ const REQUIRED_PRODUCTION_ENV = [
   'SES_FROM_EMAIL',
   'SWAGGER_USER',
   'SWAGGER_PASSWORD',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
+  'GOOGLE_REDIRECT_URI',
 ] as const;
 
 export function assertProductionConfig(): void {
@@ -54,4 +59,6 @@ export function assertProductionConfig(): void {
       'Production SWAGGER_PASSWORD must be at least 12 characters and not the local default',
     );
   }
+
+  assertProductionDatabaseUrl(process.env.DATABASE_URL!.trim());
 }
