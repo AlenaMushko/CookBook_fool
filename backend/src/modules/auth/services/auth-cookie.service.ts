@@ -9,6 +9,9 @@ import { hashToken } from '../utils/token-hash.util';
 import { GOOGLE_ATTEMPT_TTL_MS } from './google-sign-in.service';
 
 // One cookie per attempt, so that a second tab does not break the first.
+// Marks an attempt that the person started after agreeing to link accounts.
+const LINK_CONFIRMED_SUFFIX = '.link';
+
 const googleAttemptCookieName = (state: string): string =>
   `googleAttempt_${hashToken(state).slice(0, 16)}`;
 
@@ -79,8 +82,14 @@ export class AuthCookieService {
     res.clearCookie(AUTH_COOKIE_NAMES.SESSION, options);
   }
 
-  public setGoogleAttemptCookie(res: Response, state: string): void {
-    res.cookie(googleAttemptCookieName(state), state, {
+  public setGoogleAttemptCookie(
+    res: Response,
+    state: string,
+    linkConfirmed: boolean,
+  ): void {
+    const value = linkConfirmed ? `${state}${LINK_CONFIRMED_SUFFIX}` : state;
+
+    res.cookie(googleAttemptCookieName(state), value, {
       ...this.googleAttemptCookieOptions(),
       maxAge: GOOGLE_ATTEMPT_TTL_MS,
     });
@@ -96,8 +105,12 @@ export class AuthCookieService {
   public getGoogleAttemptFromRequest(
     req: Request,
     state: string,
-  ): string | undefined {
-    return req.cookies?.[googleAttemptCookieName(state)] as string | undefined;
+  ): { matches: boolean; linkConfirmed: boolean } {
+    const value = req.cookies?.[googleAttemptCookieName(state)] as
+      string | undefined;
+    const linkConfirmed = value === `${state}${LINK_CONFIRMED_SUFFIX}`;
+
+    return { matches: linkConfirmed || value === state, linkConfirmed };
   }
 
   /** `lax`, so that the cookie comes back with the navigation from Google. */

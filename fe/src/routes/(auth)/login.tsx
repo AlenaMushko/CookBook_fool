@@ -2,14 +2,18 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ConfirmationDialog } from '@components/common/ConfirmationDialog'
 import { LoginPage } from '@pages/auth/LoginPage'
 import {
+  buildGoogleStartUrl,
   dropGoogleReturn,
   parseGoogleReturnCode,
   resolveGoogleReturn,
   type GoogleReturnCode,
 } from '@features/auth/lib/google-sign-in'
+import CONFIG from '@/config/config'
 import { hasAuthSession } from '@/lib/auth-session'
+import { getDeviceId } from '@/lib/device'
 import { safeRedirectPath } from '@/lib/safe-redirect'
 import { showToast } from '@/lib/toast'
 
@@ -44,8 +48,23 @@ function LoginRoutePage() {
     }),
   )
 
+  const [confirmOpen, setConfirmOpen] = useState(
+    outcome.kind === 'confirm_link',
+  )
+
+  const confirmLink = () => {
+    window.location.assign(
+      buildGoogleStartUrl({
+        apiUrl: CONFIG.API_URL,
+        deviceId: getDeviceId(),
+        redirect,
+        linkConfirmed: true,
+      }),
+    )
+  }
+
   useEffect(() => {
-    if (outcome.kind !== 'message') return
+    if (outcome.kind !== 'message' && outcome.kind !== 'confirm_link') return
     void navigate({ search: dropGoogleReturn, replace: true })
   }, [outcome, navigate])
 
@@ -67,11 +86,24 @@ function LoginRoutePage() {
   if (outcome.kind === 'enter') return null
 
   return (
-    <LoginPage
-      redirect={redirect}
-      messageKey={
-        outcome.kind === 'message' ? outcome.messageKey : undefined
-      }
-    />
+    <>
+      <LoginPage
+        redirect={redirect}
+        messageKey={
+          outcome.kind === 'message' ? outcome.messageKey : undefined
+        }
+      />
+      <ConfirmationDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={t('auth.google.confirmLink.title')}
+        onConfirm={confirmLink}
+        cancelLabel={t('auth.google.confirmLink.no')}
+        confirmLabel={t('auth.google.confirmLink.yes')}
+        confirmVariant="primary"
+      >
+        <p>{t('auth.google.confirmLink.body')}</p>
+      </ConfirmationDialog>
+    </>
   )
 }

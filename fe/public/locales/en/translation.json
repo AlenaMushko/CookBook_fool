@@ -240,6 +240,12 @@
   "forgot_password": "Forgot password?",
   "auth": {
     "google": {
+      "confirmLink": {
+        "title": "Continue with Google?",
+        "body": "An account with this email already has a password. If you continue with Google, the password will be removed and you will be signed out on all devices. You can set a new password later through password recovery. Choose No to sign in with your password.",
+        "yes": "Yes",
+        "no": "No"
+      },
       "continue": "Log in with Google",
       "or": "or",
       "cancelled": "Google sign-in was cancelled.",

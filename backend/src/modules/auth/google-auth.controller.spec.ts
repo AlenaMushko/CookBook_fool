@@ -406,10 +406,27 @@ describe('Google sign-in routes', () => {
       assert.equal((await refresh(earlier)).status, 401);
     });
 
-    it('AC-16 says that the password was removed', async () => {
+    it('asks before linking an account that has a password', async () => {
       await passwordAccount();
 
       const response = await signInWithGoogle({}, { redirect: '/menus' });
+
+      assert.deepEqual(returned(response), {
+        google: 'confirm_link',
+        redirect: '/menus',
+      });
+      assertNoSession(response);
+      assert.ok(users()[0].password);
+      assert.equal(users()[0].googleSub, null);
+    });
+
+    it('AC-16 says that the password was removed', async () => {
+      await passwordAccount();
+
+      const response = await signInWithGoogle(
+        {},
+        { redirect: '/menus', linkConfirmed: '1' },
+      );
       const again = await signInWithGoogle();
 
       // the first sign-in reports the removal, with the target page
@@ -630,14 +647,14 @@ describe('Google sign-in routes', () => {
 
     it('AC-9 EC-18 starts no session when linking fails, and links next time', async () => {
       await passwordAccount();
-      const attempt = await start();
+      const attempt = await start({ linkConfirmed: '1' });
       context.prisma.failNext('passwordResetToken', 'deleteMany', {
         inTransaction: true,
       });
 
       const failed = await finish(attempt);
       const afterFailure = users()[0];
-      const next = await signInWithGoogle();
+      const next = await signInWithGoogle({}, { linkConfirmed: '1' });
 
       // the failure message and no session
       assert.deepEqual(returned(failed), { google: 'failed' });

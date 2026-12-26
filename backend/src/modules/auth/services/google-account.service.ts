@@ -30,11 +30,12 @@ export class GoogleAccountService {
   public async signIn(
     identity: GoogleIdentity,
     deviceId: string,
+    linkConfirmed = false,
   ): Promise<{ session: AuthSessionWithTokens; passwordRemoved: boolean }> {
     // A conflict means that a parallel sign-in wrote first: run the rules again.
     const account =
-      (await this.resolveAccount(identity)) ??
-      (await this.resolveAccount(identity));
+      (await this.resolveAccount(identity, linkConfirmed)) ??
+      (await this.resolveAccount(identity, linkConfirmed));
     if (!account) {
       throw new GoogleSignInError('failed');
     }
@@ -47,6 +48,7 @@ export class GoogleAccountService {
   /** Returns `null` on a conflict with a parallel write. */
   private async resolveAccount(
     identity: GoogleIdentity,
+    linkConfirmed: boolean,
   ): Promise<ResolvedAccount | null> {
     // An empty filter value would match any account.
     if (!identity.sub) {
@@ -78,6 +80,11 @@ export class GoogleAccountService {
     }
     if (existing.googleSub) {
       throw new GoogleSignInError('identity_mismatch');
+    }
+
+    // Linking removes the password, so the person has to agree first.
+    if (existing.password && !linkConfirmed) {
+      throw new GoogleSignInError('confirm_link');
     }
 
     const { linked: isLinked, passwordRemoved } =

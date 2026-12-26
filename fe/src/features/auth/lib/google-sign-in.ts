@@ -8,6 +8,7 @@ const GOOGLE_RETURN_CODES = [
   'failed',
   'email_unverified',
   'identity_mismatch',
+  'confirm_link',
   'rate_limited',
 ] as const
 
@@ -17,6 +18,7 @@ export type GoogleReturnOutcome =
   | { kind: 'none' }
   | { kind: 'enter'; to: string; noticeKey?: string }
   | { kind: 'message'; messageKey: string }
+  | { kind: 'confirm_link' }
 
 const DEFAULT_DESTINATION = '/recipes'
 
@@ -52,6 +54,7 @@ export function resolveGoogleReturn({
   origin?: string
 }): GoogleReturnOutcome {
   if (!code) return { kind: 'none' }
+  if (code === 'confirm_link') return { kind: 'confirm_link' }
 
   if (code !== 'success' && code !== 'password_removed') {
     return { kind: 'message', messageKey: FAILURE_MESSAGE_KEYS[code] }
@@ -81,13 +84,16 @@ export function buildGoogleStartUrl({
   apiUrl,
   deviceId,
   redirect,
+  linkConfirmed,
 }: {
   apiUrl: string
   deviceId: string
   redirect?: string
+  linkConfirmed?: boolean
 }): string {
   const query = new URLSearchParams({ deviceId })
   if (redirect) query.set('redirect', redirect)
+  if (linkConfirmed) query.set('linkConfirmed', '1')
 
   return `${apiUrl}${ApiRoutes.auth.googleStart}?${query}`
 }
