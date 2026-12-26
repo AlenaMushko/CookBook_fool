@@ -48,4 +48,9 @@ export default (): Config => ({
     fromEmail: process.env.SES_FROM_EMAIL || '',
     fromName: process.env.SES_FROM_NAME || 'CookBook',
   },
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID || '',
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+    redirectUri: process.env.GOOGLE_REDIRECT_URI || '',
+  },
 });

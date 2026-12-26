@@ -4,6 +4,7 @@ export const ApiRoutes = {
   auth: {
     signIn: `/${ApiVersion.V1}/auth/sign-in`,
     signUp: `/${ApiVersion.V1}/auth/sign-up`,
+    googleStart: `/${ApiVersion.V1}/auth/google/start`,
     logout: `/${ApiVersion.V1}/auth/logout`,
     refresh: `/${ApiVersion.V1}/auth/refresh`,
     forgotPassword: `/${ApiVersion.V1}/auth/forgot-password`,
@@ -22,6 +23,7 @@ export const ApiRoutes = {
   dish: {
     all: `/${ApiVersion.V1}/dish`,
     categories: `/${ApiVersion.V1}/dish/categories`,
+    areas: `/${ApiVersion.V1}/dish/areas`,
     byId: (dishId: string) => `/${ApiVersion.V1}/dish/${dishId}`,
   },
   ingredients: {
