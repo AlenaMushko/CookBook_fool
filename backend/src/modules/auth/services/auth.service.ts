@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { User } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 
@@ -71,15 +72,7 @@ export class AuthService {
       password,
     });
 
-    const tokens = await this.tokenService.generateAuthTokens({
-      userId: user.id,
-      deviceId: dto.deviceId,
-    });
-
-    await this.revokeDevice(dto.deviceId);
-    await this.persistSession(user.id, dto.deviceId, tokens);
-
-    return AuthMapper.toSessionWithTokens(user, tokens);
+    return await this.startSession(user, dto.deviceId);
   }
 
   public async signIn(dto: SignInRequestDto): Promise<AuthSessionResult> {
@@ -87,7 +80,7 @@ export class AuthService {
       { email: dto.email.trim().toLowerCase() },
       { id: true, password: true },
     );
-    if (!userEntity) {
+    if (!userEntity?.password) {
       throw new AppException(
         ErrorCode.AUTH_INVALID_CREDENTIALS,
         401,
@@ -110,13 +103,20 @@ export class AuthService {
 
     const user = await this.userRepository.findOneBy({ id: userEntity.id });
 
+    return await this.startSession(user, dto.deviceId);
+  }
+
+  public async startSession(
+    user: User,
+    deviceId: string,
+  ): Promise<AuthSessionResult> {
     const tokens = await this.tokenService.generateAuthTokens({
       userId: user.id,
-      deviceId: dto.deviceId,
+      deviceId,
     });
 
-    await this.revokeDevice(dto.deviceId);
-    await this.persistSession(user.id, dto.deviceId, tokens);
+    await this.revokeDevice(deviceId);
+    await this.persistSession(user.id, deviceId, tokens);
 
     return AuthMapper.toSessionWithTokens(user, tokens);
   }

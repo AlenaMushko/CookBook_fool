@@ -13,6 +13,7 @@ export const Routes = {
   // authenticated routes
   PROFILE: '/profile',
   FEEDBACK: '/feedback',
+  PRIVACY: '/privacy',
   CHANGE_PASSWORD: '/change-password',
   RECIPE_NEW: '/recipes/new',
   RECIPE_EDIT: '/recipes/$recipeId/edit',
